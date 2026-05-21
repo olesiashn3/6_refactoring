@@ -1,0 +1,14 @@
+.git
+.github
+.idea
+.pytest_cache
+.venv
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+*.log
+Dockerfile*
+docker-compose*.yaml
+README.md
+REPORT.md

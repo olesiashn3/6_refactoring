@@ -1,0 +1,49 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: restaurant_app
+    environment:
+      APP_NAME: Restaurant DevOps Lab
+      DATABASE_URL: postgresql://restaurant:restaurant@db:5432/restaurant
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:16-alpine
+    container_name: restaurant_db
+    environment:
+      POSTGRES_DB: restaurant
+      POSTGRES_USER: restaurant
+      POSTGRES_PASSWORD: restaurant
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U restaurant -d restaurant"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  tests:
+    build:
+      context: .
+      dockerfile: Dockerfile.test
+    container_name: restaurant_tests
+    environment:
+      PYTHONPATH: /app
+      DATABASE_URL: postgresql://restaurant:restaurant@db:5432/restaurant
+    depends_on:
+      db:
+        condition: service_healthy
+    profiles:
+      - test
+    command: ["pytest", "-q"]
+
+volumes:
+  postgres_data:
